@@ -1,0 +1,337 @@
+{
+  "name": "Context Mesh V2 - File Uploader",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "doc-upload-v2-robust",
+        "formTitle": "Upload Document",
+        "formDescription": "Upload text files (PDF, TXT, or MD) to add to the knowledge base",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "data",
+              "fieldType": "file",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Title (use logical title name)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        -80
+      ],
+      "id": "da526682-dde5-4245-ac50-2a337c71dad6",
+      "name": "Document Upload Form",
+      "webhookId": "doc-upload-v2-robust"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        -80
+      ],
+      "id": "8b526c4c-6773-43cd-b19a-ce70fb75f518",
+      "name": "Extract Text"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://zbtqpvkaycnonaslwqfq.supabase.co/functions/v1/ingest-intelligent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "uri",
+              "value": "={{ $('Document Upload Form').item.json.data[0].filename }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Document Upload Form').item.json['Title (optional)'] }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.data }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1680,
+        -80
+      ],
+      "id": "5e2c69f6-4312-4b23-8881-37ee9ad0c360",
+      "name": "Ingest Document Chunk",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "supabaseApi": {
+          "id": "L1c6TGVJOHc8wt9H",
+          "name": "infoSupa_contentMesh"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## This is for documents (txt, pdf, md) \n",
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1120,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "3e1eeb6f-fe73-4676-b714-e35008d2b27a",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## This node extracts from txt files\n**Change this to extract from whatever file type you wish to upload. 'Extract from Text File' for .txt or .md. 'Extract from PDF' for .pdf.**\n",
+        "height": 208,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1376,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "b82b51c2-aa31-4ec3-b262-4c175da20e26",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Make sure your Supabase Credentials are saved in n8n\n",
+        "height": 176,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1856,
+        48
+      ],
+      "typeVersion": 1,
+      "id": "58314655-fd7a-48d5-921d-11aba1b11333",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## This is for spreadsheets (csv, xls, xlsx) \n",
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1088,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "04447f73-111d-45c7-a37b-d81e08cb5189",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## This node extracts from spreadsheet files\n**Change this to extract from whatever file type you wish to upload. 'Extract from CSV', 'Extract from XLS', etc**\n",
+        "height": 208,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1376,
+        112
+      ],
+      "typeVersion": 1,
+      "id": "d23b51ce-557b-4811-82f4-137b6592f0ff",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "path": "sheet-upload-v3",
+        "formTitle": "Upload Spreadsheet (V3)",
+        "formDescription": "Upload CSV or Excel files. The system handles large files automatically.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "data",
+              "fieldType": "file",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Table Name (e.g. sales_data)",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        304
+      ],
+      "id": "d6e7a240-e165-4ed4-9310-07d1a59944e1",
+      "name": "Spreadsheet Upload Form",
+      "webhookId": "sheet-upload-v3"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        304
+      ],
+      "id": "8e4447c8-22db-4cc3-a6a5-8faa8f245f4f",
+      "name": "Extract Spreadsheet"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zbtqpvkaycnonaslwqfq.supabase.co/functions/v1/ingest-intelligent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "uri",
+              "value": "={{ $('Spreadsheet Upload Form').item.json.data[0].filename }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Spreadsheet Upload Form').item.json['Table Name (e.g. sales_data)'] }}"
+            },
+            {
+              "name": "data",
+              "value": "={{ $json.data }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1888,
+        304
+      ],
+      "id": "c4130f58-b1a7-4d58-a338-7f481b89a695",
+      "name": "Send to Context Mesh",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "supabaseApi": {
+          "id": "L1c6TGVJOHc8wt9H",
+          "name": "infoSupa_contentMesh"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        304
+      ],
+      "id": "5840c145-0511-4cec-8b70-3d5d373e2556",
+      "name": "Aggregate"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Document Upload Form": {
+      "main": [
+        [
+          {
+            "node": "Extract Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text": {
+      "main": [
+        [
+          {
+            "node": "Ingest Document Chunk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ingest Document Chunk": {
+      "main": [
+        []
+      ]
+    },
+    "Spreadsheet Upload Form": {
+      "main": [
+        [
+          {
+            "node": "Extract Spreadsheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Spreadsheet": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Send to Context Mesh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "dc8d82a5-eb54-446f-ba8a-9274469bb70e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1dbf32ab27f7926a258ac270fe5e9e15871cfb01059a55b25aa401186050b9b5"
+  },
+  "id": "P9zYEohLKCCgjkym",
+  "tags": []
+}
